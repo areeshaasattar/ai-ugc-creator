@@ -9,6 +9,7 @@ or redeploy after adding files.
 | File | Container ratio | Recommended export | Suggested content |
 | --- | --- | --- | --- |
 | `hero-background.webp` | 16:9 wide | 2400 × 1350 | Creator photo on the right ~65% of the frame, warm studio light, dark/empty left side for the headline. Shown full-bleed behind the copy at ≥960px and as a 16:10 panel below the copy on phones/tablets (`object-position: 58% 35%` / `62% 35%`). |
+| `hero-video.mp4` | 16:9 wide | 1920 × 1080 (H.264 + AAC) | Hero commercial played inline when the play icon is clicked: it cross-fades over `hero-background.webp` with the same `object-cover` crop, so keep the subject right of centre. Referenced by `hero.videoUrl` in `src/config/site.ts`; keep the filename in sync. |
 | `sample-skincare.webp` | roughly square (cards render at 1.06:1 from 640px, 4:5 below) | 1000 × 1000 | Skincare concept still / video frame |
 | `sample-fragrance.webp` | same | 1000 × 1000 | Fragrance concept still / video frame |
 | `sample-wellness.webp` | same | 1000 × 1000 | Wellness concept still / video frame |
@@ -33,3 +34,5 @@ Tips
   `[75, 85, 90]`.
 - Portfolio videos are separate: add a direct `videoUrl` (MP4 / WebM) to the matching
   item in `src/config/portfolio.ts`.
+- The hero video loads with `preload="metadata"` and never autoplays; it starts muted on
+  click. Keep the file local (no hotlinking) and reasonably small (~6–7 MB works well).

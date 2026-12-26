@@ -187,10 +187,12 @@ export const siteConfig = {
       { value: "Endless", label: "Creative Possibilities", icon: "gem" },
     ] satisfies HeroStat[],
     /**
-     * Optional showreel URL (MP4 / WebM). When set, the hero play button opens
-     * it in the video modal; when empty, the button scrolls to the portfolio.
+     * Optional hero commercial (MP4 / WebM). When set, clicking the hero play
+     * icon cross-fades the still into muted inline playback inside the same
+     * hero image container (desktop backdrop and mobile panel). When empty or
+     * if playback fails, the button scrolls to the portfolio.
      */
-    videoUrl: "",
+    videoUrl: "/images/hero-video.mp4",
     imageChip: "Concept Preview",
   },
 

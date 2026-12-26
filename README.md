@@ -115,8 +115,12 @@ concept previews — the play glyph beside the category label is decorative, so 
 fake playback affordance is shown. Update `isConcept` to `false` once a sample
 represents real client work.
 
-The hero play button works the same way: set `hero.videoUrl` to open a showreel in
-the modal. While it is empty, the button scrolls to the portfolio.
+The hero play button plays `hero.videoUrl` inline instead: the hero still cross-fades
+into a muted, `playsInline` `<video>` in the same container (desktop backdrop or mobile
+panel), with pause/resume and mute/unmute controls. When the clip ends it fades back to
+the still and resets for replay. While `hero.videoUrl` is empty — or if the file fails to
+load — the button scrolls to the portfolio instead. The current file is
+`public/images/hero-video.mp4` (H.264/AAC, 1920×1080, ~15 s).
 
 ### Hero highlights
 
