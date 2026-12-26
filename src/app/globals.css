@@ -1,0 +1,204 @@
+@import "tailwindcss";
+
+/* -------------------------------------------------------------------------- */
+/*  DESIGN TOKENS — dark luxury palette, editorial type, signature easing     */
+/* -------------------------------------------------------------------------- */
+
+@theme {
+  /* Surfaces */
+  --color-ink: #0c0b0a;
+  --color-ink-2: #100e0c;
+  --color-card: #181512;
+  --color-card-deep: #13110f;
+
+  /* Type */
+  --color-cream: #f2ece4;
+  --color-sand: #b9ada1;
+
+  /* Accent — use sparingly */
+  --color-gold: #c9a477;
+  --color-gold-light: #e6c39a;
+  --color-line: rgba(230, 195, 154, 0.16);
+
+  /* Breakpoints — the desktop editorial layout starts at 960px so small
+     laptops and landscape tablets never fall into a tall stacked page. */
+  --breakpoint-lg: 60rem;
+
+  /* Motion */
+  --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Ambient animations (all disabled under prefers-reduced-motion) */
+  --animate-halo: halo 3.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  --animate-silk-drift: silk-drift 22s ease-in-out infinite alternate;
+  --animate-turn-slow: turn 80s linear infinite;
+
+  @keyframes halo {
+    0% {
+      transform: scale(1);
+      opacity: 0.55;
+    }
+    70%,
+    100% {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
+
+  @keyframes silk-drift {
+    0% {
+      transform: translate3d(-1.6%, 0, 0) scale(1.06);
+    }
+    100% {
+      transform: translate3d(1.6%, -1.4%, 0) scale(1.12);
+    }
+  }
+
+  @keyframes turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, "Times New Roman", serif;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  BASE                                                                      */
+/* -------------------------------------------------------------------------- */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-ink);
+    color: var(--color-cream);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--color-gold);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold-light);
+    outline-offset: 3px;
+  }
+
+  /* Sticky-header offset for in-page anchors. */
+  [id] {
+    scroll-margin-top: 4.5rem;
+  }
+
+  #home,
+  #main {
+    scroll-margin-top: 0;
+  }
+
+  @supports selector(::-webkit-scrollbar) {
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d0c0b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3d3127;
+      border: 2px solid #0d0c0b;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6b543d;
+    }
+  }
+
+  /* Reduced motion: remove smooth scrolling and decorative CSS motion. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  UTILITIES                                                                 */
+/* -------------------------------------------------------------------------- */
+
+/* Horizontal page gutter — 1440px canvas, 5.5vw side gutters on desktop. */
+@utility shell {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+
+  @media (width >= 60rem) {
+    padding-inline: clamp(3rem, 5.5vw, 5rem);
+  }
+}
+
+/* Subtle film grain for cinematic surfaces. */
+@utility grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+}
+
+/* Champagne gradient text for highlighted serif words. */
+@utility text-gold-gradient {
+  background-image: linear-gradient(100deg, #f3dcc1 0%, #e1bd94 48%, #c9a477 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@layer components {
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 130;
+    transform: translateY(-200%);
+    border-radius: 999px;
+    background: var(--color-gold);
+    color: var(--color-ink);
+    padding: 0.75rem 1.25rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    transition: transform 0.3s var(--ease-lux);
+  }
+
+  .skip-link:focus-visible {
+    transform: translateY(0);
+    outline-color: var(--color-gold-light);
+  }
+}
