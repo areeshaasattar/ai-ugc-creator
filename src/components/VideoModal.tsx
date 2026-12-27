@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
@@ -33,13 +33,37 @@ export function VideoModal({ open, onClose, video }: VideoModalProps) {
   const reduceMotion = useReducedMotion() ?? false;
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   // Keep the last video around so the exit animation can play after `open` flips.
   const lastVideoRef = useRef<ModalVideo | null>(null);
   if (video) lastVideoRef.current = video;
   const shown = video ?? lastVideoRef.current;
 
+  // Track if video is playing
+  const [isPlaying, setIsPlaying] = useState(false);
+
   useLockBodyScroll(open);
+
+  // Handle video play/pause events
+  useEffect(() => {
+    const videoElement = videoRef.current;
+    if (!videoElement) return;
+
+    const handlePlay = () => setIsPlaying(true);
+    const handlePause = () => setIsPlaying(false);
+    const handleEnded = () => setIsPlaying(false);
+
+    videoElement.addEventListener("play", handlePlay);
+    videoElement.addEventListener("pause", handlePause);
+    videoElement.addEventListener("ended", handleEnded);
+
+    return () => {
+      videoElement.removeEventListener("play", handlePlay);
+      videoElement.removeEventListener("pause", handlePause);
+      videoElement.removeEventListener("ended", handleEnded);
+    };
+  }, [open, shown]);
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
@@ -111,10 +135,17 @@ export function VideoModal({ open, onClose, video }: VideoModalProps) {
           aria-modal="true"
           aria-labelledby="video-modal-title"
         >
-          <div
+          <motion.div
             aria-hidden="true"
             className="absolute inset-0 bg-black/85 backdrop-blur-md"
             onClick={onClose}
+            initial={{ opacity: 1 }}
+            animate={{ 
+              opacity: isPlaying ? 0 : 1,
+              pointerEvents: isPlaying ? 'none' : 'auto'
+            }}
+            transition={{ duration: 0.3 }}
+            style={{ pointerEvents: isPlaying ? 'none' : 'auto' }}
           />
 
           <motion.div
@@ -129,7 +160,12 @@ export function VideoModal({ open, onClose, video }: VideoModalProps) {
               isPortrait ? "w-[min(92vw,400px,37svh)]" : "w-full max-w-[min(92vw,900px)]",
             )}
           >
-            <div className="mb-4 flex items-start justify-between gap-4">
+            <motion.div 
+              className="mb-4 flex items-start justify-between gap-4"
+              initial={{ opacity: 1 }}
+              animate={{ opacity: isPlaying ? 0 : 1 }}
+              transition={{ duration: 0.3 }}
+            >
               <div className="min-w-0">
                 {shown.category ? (
                   <p className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-gold-light">
@@ -152,7 +188,7 @@ export function VideoModal({ open, onClose, video }: VideoModalProps) {
               >
                 <X aria-hidden="true" className="h-5 w-5" />
               </button>
-            </div>
+            </motion.div>
 
             <div
               className={cn(
@@ -161,6 +197,7 @@ export function VideoModal({ open, onClose, video }: VideoModalProps) {
               )}
             >
               <video
+                ref={videoRef}
                 key={shown.src}
                 src={shown.src}
                 poster={shown.poster}

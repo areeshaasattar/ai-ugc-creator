@@ -117,10 +117,14 @@ represents real client work.
 
 The hero play button plays `hero.videoUrl` inline instead: the hero still cross-fades
 into a muted, `playsInline` `<video>` in the same container (desktop backdrop or mobile
-panel), with pause/resume and mute/unmute controls. When the clip ends it fades back to
-the still and resets for replay. While `hero.videoUrl` is empty — or if the file fails to
-load — the button scrolls to the portfolio instead. The current file is
-`public/images/hero-video.mp4` (H.264/AAC, 1920×1080, ~15 s).
+panel), with pause/resume and mute/unmute controls. On desktop the video plays unmasked
+edge to edge and every dark layer (left blend, top/bottom fades, grain, panel gradient)
+is faded out while it plays; the same layers come back over a paused frame, and the copy
+and desktop nav switch to ink text-shadows so they stay legible without darkening the
+footage. When the clip ends it fades back to the still and resets for replay. While
+`hero.videoUrl` is empty — or if the file fails to load — the button scrolls to the
+portfolio instead. The current file is `public/images/hero-video.mp4` (H.264/AAC,
+1920×1080, ~15 s).
 
 ### Hero highlights
 

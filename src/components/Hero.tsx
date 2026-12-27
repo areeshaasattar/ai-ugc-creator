@@ -32,7 +32,10 @@ const STAT_ICONS = {
 /** Cross-fade duration between the hero still and the inline video (ms). */
 const VIDEO_FADE_MS = 700;
 
-/** Same left-to-right feather as the desktop still so the copy stays on solid ink. */
+/**
+ * Left-to-right feather for the desktop still so the copy sits on solid ink at rest.
+ * The video itself plays unmasked, edge to edge, while the clip is playing.
+ */
 const DESKTOP_MASK = {
   maskImage: "linear-gradient(to right, transparent 24%, black 60%)",
   WebkitMaskImage: "linear-gradient(to right, transparent 24%, black 60%)",
@@ -282,6 +285,9 @@ export function Hero({ images }: HeroProps) {
   }, [hasVideo]);
 
   const showControls = hasVideo && !videoFailed && status !== "idle";
+  // Overlays are removed only while the clip is actually playing. Pausing, stopping
+  // or finishing brings them back over the video frame (or the restored still).
+  const isPlaying = status === "playing";
 
   // Move focus between the play icon and the playback controls as they swap.
   useEffect(() => {
@@ -411,6 +417,7 @@ export function Hero({ images }: HeroProps) {
     <section
       id="home"
       aria-labelledby="hero-heading"
+      data-hero-playing={isPlaying ? "true" : undefined}
       className="relative isolate overflow-hidden bg-ink"
     >
       {/* Desktop: full-bleed editorial backdrop, exactly like the reference. */}
@@ -424,7 +431,10 @@ export function Hero({ images }: HeroProps) {
             sizes="100vw"
             quality={90}
             style={DESKTOP_MASK}
-            className="pointer-events-none object-cover object-[58%_35%]"
+            className={cn(
+              "pointer-events-none object-cover object-[58%_35%] transition-opacity duration-700 ease-lux motion-reduce:transition-none",
+              revealed ? "opacity-0" : "opacity-100",
+            )}
           />
           {hasVideo && !videoFailed ? (
             <video
@@ -439,15 +449,23 @@ export function Hero({ images }: HeroProps) {
               onPause={() => handlePause("desktop")}
               onEnded={() => handleEnded("desktop")}
               onError={handleVideoError}
-              style={DESKTOP_MASK}
               className={cn(VIDEO_LAYER, "object-[58%_35%]", revealed ? "opacity-100" : "opacity-0")}
             />
           ) : null}
-          {/* Left-to-right blend so the copy sits on solid ink while the creator stays clear. */}
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,#0c0b0a_0%,rgba(12,11,10,0.97)_17%,rgba(12,11,10,0.9)_33%,rgba(12,11,10,0.6)_49%,rgba(12,11,10,0.14)_67%,rgba(12,11,10,0)_82%)]" />
-          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/55 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-ink/85 to-transparent" />
-          <div className="grain opacity-50" />
+          {/* Left-to-right blend + top/bottom fades + grain: shown over the still and a
+              paused frame, faded out completely while the clip is playing. */}
+          <div
+            className={cn(
+              "pointer-events-none absolute inset-0 transition-opacity duration-700 ease-lux motion-reduce:transition-none",
+              isPlaying ? "opacity-0" : "opacity-100",
+            )}
+          >
+            {/* Left-to-right blend so the copy sits on solid ink while the creator stays clear. */}
+            <div className="absolute inset-0 bg-[linear-gradient(90deg,#0c0b0a_0%,rgba(12,11,10,0.97)_17%,rgba(12,11,10,0.9)_33%,rgba(12,11,10,0.6)_49%,rgba(12,11,10,0.14)_67%,rgba(12,11,10,0)_82%)]" />
+            <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/55 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-ink/85 to-transparent" />
+            <div className="grain opacity-50" />
+          </div>
         </div>
       ) : null}
 
@@ -471,7 +489,10 @@ export function Hero({ images }: HeroProps) {
           variants={containerVariants}
           initial={reduceMotion ? false : "hidden"}
           animate="show"
-          className="relative z-10 flex flex-col justify-center pb-12 pt-28 sm:pb-14 lg:min-h-[clamp(660px,86svh,920px)] lg:py-24"
+          className={cn(
+            "hero-copy relative z-10 flex flex-col justify-center pb-12 pt-28 sm:pb-14 lg:min-h-[clamp(660px,86svh,920px)] lg:py-24",
+            isPlaying && "hero-copy-on-video",
+          )}
         >
           <div className="w-full max-w-[610px]">
             {/* Creator badge */}
@@ -579,7 +600,10 @@ export function Hero({ images }: HeroProps) {
                   priority
                   sizes="100vw"
                   quality={90}
-                  className="object-cover object-[62%_35%]"
+                  className={cn(
+                    "object-cover object-[62%_35%] transition-opacity duration-700 ease-lux motion-reduce:transition-none",
+                    revealed ? "opacity-0" : "opacity-100",
+                  )}
                 />
                 {hasVideo && !videoFailed ? (
                   <video
@@ -603,7 +627,10 @@ export function Hero({ images }: HeroProps) {
                 ) : null}
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10"
+                  className={cn(
+                    "absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10 transition-opacity duration-700 ease-lux motion-reduce:transition-none",
+                    isPlaying ? "opacity-0" : "opacity-100"
+                  )}
                 />
                 {showControls
                   ? renderControls(
